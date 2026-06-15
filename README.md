@@ -19,8 +19,14 @@ Open `index.html` in any browser, or view it via GitHub Pages once enabled.
 | **Caravan** | Each dot makes a full left↔right round-trip per loop (inchworm sweep). |
 | **Pulse** | No horizontal travel — dots just light up in sequence (classic loader). |
 
-Live controls: duration, stagger, slide amplitude, dot count, gap, glow, easing, direction,
-peak/base colour, play/pause, and a reduced-motion toggle.
+Live controls: duration, stagger, slide amplitude, dot count, dot size, gap, glow, easing,
+direction, peak/base colour, play/pause, and a reduced-motion toggle.
+
+## JSON spec (two-way sync)
+
+The prototype includes a live JSON editor that mirrors every parameter. Changing a control
+updates the JSON; editing valid JSON updates the controls and the animation. The JSON is the
+hand-off "spec" — copy it and feed it to the Lottie generator below.
 
 ## Design tokens (from Figma)
 
@@ -37,6 +43,16 @@ peak/base colour, play/pause, and a reduced-motion toggle.
 
 ## Lottie export
 
-Everything maps 1:1 to After Effects / Lottie (position · scale · opacity with ease-in-out
-keyframes), so the prototype can be reproduced as a `.json` Lottie with one dot layer
-duplicated five times, each offset in time.
+Everything maps 1:1 to Lottie (position · scale · opacity with bezier keyframes). The
+[`lottie/`](lottie/) folder contains a generator that turns a JSON spec into a ready Lottie:
+
+- [`lottie/generate_lottie.py`](lottie/generate_lottie.py) — edit `SPEC`, run `python generate_lottie.py`
+- [`lottie/syncing-dots.json`](lottie/syncing-dots.json) — the generated Lottie (verified in lottie-web 5.12)
+- [`lottie/lottie-preview.html`](lottie/lottie-preview.html) — open in a browser to preview it
+
+Each dot becomes three shape layers (glow radial-gradient / base / core); the stagger is baked
+as per-dot phase offsets, with keyframes on the true extrema so the loop is seamless.
+
+```js
+lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: 'lottie/syncing-dots.json' });
+```
